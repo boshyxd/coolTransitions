@@ -12,7 +12,7 @@ end
 local function easeInQuad(t)
 	return t * t
 end
-local BG_FADE_START = 0.8
+local BG_FADE_START = 0.95
 local BG_FADE_RANGE = 1 - BG_FADE_START
 local GridEffect
 do
@@ -167,7 +167,7 @@ do
 	end
 end
 -- ---- Grid Configs ----
-local function rectGrid(screenWidth, screenHeight, cellSize, overflow, offsetRows, checkerboard)
+local function rectGrid(screenWidth, screenHeight, cellSize, overflow, offsetRows, checkerboard, displaySize)
 	if offsetRows == nil then
 		offsetRows = false
 	end
@@ -175,6 +175,11 @@ local function rectGrid(screenWidth, screenHeight, cellSize, overflow, offsetRow
 		checkerboard = false
 	end
 	local specs = {}
+	local _condition = displaySize
+	if _condition == nil then
+		_condition = cellSize
+	end
+	local size = _condition
 	local totalW = screenWidth + overflow * 2
 	local totalH = screenHeight + overflow * 2
 	local cols = math.ceil(totalW / cellSize) + 1
@@ -211,8 +216,8 @@ local function rectGrid(screenWidth, screenHeight, cellSize, overflow, offsetRow
 					local _arg0 = {
 						x = x,
 						y = y,
-						width = cellSize,
-						height = cellSize,
+						width = size,
+						height = size,
 					}
 					table.insert(specs, _arg0)
 				end
@@ -275,7 +280,7 @@ local HEXAGON_CONFIG = {
 	end,
 }
 local TRI_RADIUS = 50
-local TRI_DISPLAY = 2 * TRI_RADIUS
+local TRI_DISPLAY = math.ceil(2 * TRI_RADIUS * 1.45)
 local TRIANGLE_CONFIG = {
 	content = createTriangleContent(IMAGE_SIZE),
 	scaleUniform = true,
@@ -337,14 +342,15 @@ local TILES_CONFIG = {
 		return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE)
 	end,
 }
-local DOT_SIZE = 70
+local DOT_SPACING = 70
+local DOT_DISPLAY = math.ceil(DOT_SPACING * 1.5)
 local POLKA_DOTS_CONFIG = {
 	content = createCircleContent(IMAGE_SIZE),
 	scaleUniform = true,
 	spread = 0.55,
 	randomThreshold = false,
 	cells = function(self, sw, sh)
-		return rectGrid(sw, sh, DOT_SIZE, DOT_SIZE, true)
+		return rectGrid(sw, sh, DOT_SPACING, DOT_SPACING, true, false, DOT_DISPLAY)
 	end,
 }
 local STRIPE_HEIGHT = 60
@@ -380,12 +386,13 @@ local BLINDS_CONFIG = {
 		return specs
 	end,
 }
+local CHECKER_DISPLAY = math.ceil(TILE_SIZE * 1.45)
 local CHECKERBOARD_CONFIG = {
 	scaleUniform = true,
 	spread = 0.6,
 	randomThreshold = false,
 	cells = function(self, sw, sh)
-		return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE, false, true)
+		return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE, false, true, CHECKER_DISPLAY)
 	end,
 }
 local RANDOM_TILES_CONFIG = {

@@ -39,7 +39,7 @@ interface GridCell {
   threshold: number;
 }
 
-const BG_FADE_START = 0.8;
+const BG_FADE_START = 0.95;
 const BG_FADE_RANGE = 1 - BG_FADE_START;
 
 export class GridEffect implements TransitionEffect {
@@ -188,9 +188,10 @@ export class GridEffect implements TransitionEffect {
 
 function rectGrid(
   screenWidth: number, screenHeight: number, cellSize: number, overflow: number,
-  offsetRows = false, checkerboard = false,
+  offsetRows = false, checkerboard = false, displaySize?: number,
 ): CellSpec[] {
   const specs: CellSpec[] = [];
+  const size = displaySize ?? cellSize;
   const totalW = screenWidth + overflow * 2;
   const totalH = screenHeight + overflow * 2;
   const cols = math.ceil(totalW / cellSize) + 1;
@@ -201,7 +202,7 @@ function rectGrid(
       if (checkerboard && (col + row) % 2 !== 0) continue;
       const x = col * cellSize - overflow + (offsetRows && row % 2 === 1 ? cellSize / 2 : 0);
       const y = row * cellSize - overflow;
-      specs.push({ x, y, width: cellSize, height: cellSize });
+      specs.push({ x, y, width: size, height: size });
     }
   }
   return specs;
@@ -237,7 +238,7 @@ export const HEXAGON_CONFIG: GridConfig = {
 };
 
 const TRI_RADIUS = 50;
-const TRI_DISPLAY = 2 * TRI_RADIUS;
+const TRI_DISPLAY = math.ceil(2 * TRI_RADIUS * 1.45);
 
 export const TRIANGLE_CONFIG: GridConfig = {
   content: createTriangleContent(IMAGE_SIZE),
@@ -275,14 +276,15 @@ export const TILES_CONFIG: GridConfig = {
   cells(sw, sh) { return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE); },
 };
 
-const DOT_SIZE = 70;
+const DOT_SPACING = 70;
+const DOT_DISPLAY = math.ceil(DOT_SPACING * 1.5);
 
 export const POLKA_DOTS_CONFIG: GridConfig = {
   content: createCircleContent(IMAGE_SIZE),
   scaleUniform: true,
   spread: 0.55,
   randomThreshold: false,
-  cells(sw, sh) { return rectGrid(sw, sh, DOT_SIZE, DOT_SIZE, true); },
+  cells(sw, sh) { return rectGrid(sw, sh, DOT_SPACING, DOT_SPACING, true, false, DOT_DISPLAY); },
 };
 
 const STRIPE_HEIGHT = 60;
@@ -302,11 +304,13 @@ export const BLINDS_CONFIG: GridConfig = {
   },
 };
 
+const CHECKER_DISPLAY = math.ceil(TILE_SIZE * 1.45);
+
 export const CHECKERBOARD_CONFIG: GridConfig = {
   scaleUniform: true,
   spread: 0.6,
   randomThreshold: false,
-  cells(sw, sh) { return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE, false, true); },
+  cells(sw, sh) { return rectGrid(sw, sh, TILE_SIZE, TILE_SIZE, false, true, CHECKER_DISPLAY); },
 };
 
 export const RANDOM_TILES_CONFIG: GridConfig = {
