@@ -1,0 +1,40 @@
+{
+  "name": "@boshyxd/cool-transitions",
+  "version": "0.1.0",
+  "main": "out/init.lua",
+  "types": "out/index.d.ts",
+  "scripts": {
+    "build": "rbxtsc",
+    "watch": "rbxtsc -w",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boshyxd/coolTransitions.git"
+  },
+  "keywords": [
+    "roblox",
+    "rbxts",
+    "transitions",
+    "screen-transitions",
+    "hexagon",
+    "wipe"
+  ],
+  "author": "boshyxd",
+  "license": "MIT",
+  "description": "Procedural screen transition effects for Roblox (hexagon, iris, tiles, blinds, and more)",
+  "files": [
+    "out",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@rbxts/compiler-types": "^3.0.0-types.0",
+    "@rbxts/services": "^1.6.0",
+    "@rbxts/types": "^1.0.838",
+    "roblox-ts": "^3.0.0",
+    "typescript": "^5.5.4"
+  }
+}
