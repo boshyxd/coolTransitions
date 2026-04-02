@@ -41,7 +41,8 @@ export declare class SplitEffect implements TransitionEffect {
     private left;
     private right;
     private screenWidth;
-    build(gui: ScreenGui, screenWidth: number): void;
+    private screenHeight;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
     prepare(): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;

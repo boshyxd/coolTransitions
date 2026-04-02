@@ -304,7 +304,7 @@ export const BLINDS_CONFIG: GridConfig = {
   },
 };
 
-const CHECKER_DISPLAY = math.ceil(TILE_SIZE * 1.45);
+const CHECKER_DISPLAY = TILE_SIZE * 2;
 
 export const CHECKERBOARD_CONFIG: GridConfig = {
   scaleUniform: true,

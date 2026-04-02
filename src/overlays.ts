@@ -194,24 +194,25 @@ export class SplitEffect implements TransitionEffect {
   private left!: Frame;
   private right!: Frame;
   private screenWidth = 0;
+  private screenHeight = 0;
 
-  public build(gui: ScreenGui, screenWidth: number): void {
+  public build(gui: ScreenGui, screenWidth: number, screenHeight: number): void {
     this.screenWidth = screenWidth;
-    const half = math.ceil(screenWidth / 2) + 2;
+    this.screenHeight = screenHeight;
 
     this.left = new Instance("Frame");
-    this.left.Size = UDim2.fromOffset(half, 0);
     this.left.BackgroundColor3 = TRANSITION_COLOR;
     this.left.BorderSizePixel = 0;
     this.left.AnchorPoint = new Vector2(1, 0);
+    this.left.Size = UDim2.fromOffset(0, screenHeight);
     this.left.Visible = false;
     this.left.Parent = gui;
 
     this.right = new Instance("Frame");
-    this.right.Size = UDim2.fromOffset(half, 0);
     this.right.BackgroundColor3 = TRANSITION_COLOR;
     this.right.BorderSizePixel = 0;
     this.right.AnchorPoint = new Vector2(0, 0);
+    this.right.Size = UDim2.fromOffset(0, screenHeight);
     this.right.Visible = false;
     this.right.Parent = gui;
   }
@@ -224,8 +225,11 @@ export class SplitEffect implements TransitionEffect {
 
   public update(progress: number, direction: TransitionDirection): void {
     const t = direction === TransitionDirection.In ? progress : 1 - progress;
-    this.left.Size = new UDim2(0, math.ceil(this.screenWidth / 2) + 2, 0, math.floor(t * 1080));
-    this.right.Size = new UDim2(0, math.ceil(this.screenWidth / 2) + 2, 0, math.floor(t * 1080));
+    const halfWidth = math.ceil(this.screenWidth / 2) + 2;
+    const w = math.floor(halfWidth * t);
+
+    this.left.Size = UDim2.fromOffset(w, this.screenHeight);
+    this.right.Size = UDim2.fromOffset(w, this.screenHeight);
 
     const visible = t > 0.01;
     this.left.Visible = visible;
@@ -233,8 +237,9 @@ export class SplitEffect implements TransitionEffect {
   }
 
   public show(): void {
-    this.left.Size = UDim2.fromScale(0.5, 1);
-    this.right.Size = UDim2.fromScale(0.5, 1);
+    const halfWidth = math.ceil(this.screenWidth / 2) + 2;
+    this.left.Size = UDim2.fromOffset(halfWidth, this.screenHeight);
+    this.right.Size = UDim2.fromOffset(halfWidth, this.screenHeight);
     this.left.Visible = true;
     this.right.Visible = true;
   }

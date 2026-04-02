@@ -201,22 +201,23 @@ do
 	end
 	function SplitEffect:constructor()
 		self.screenWidth = 0
+		self.screenHeight = 0
 	end
-	function SplitEffect:build(gui, screenWidth)
+	function SplitEffect:build(gui, screenWidth, screenHeight)
 		self.screenWidth = screenWidth
-		local half = math.ceil(screenWidth / 2) + 2
+		self.screenHeight = screenHeight
 		self.left = Instance.new("Frame")
-		self.left.Size = UDim2.fromOffset(half, 0)
 		self.left.BackgroundColor3 = TRANSITION_COLOR
 		self.left.BorderSizePixel = 0
 		self.left.AnchorPoint = Vector2.new(1, 0)
+		self.left.Size = UDim2.fromOffset(0, screenHeight)
 		self.left.Visible = false
 		self.left.Parent = gui
 		self.right = Instance.new("Frame")
-		self.right.Size = UDim2.fromOffset(half, 0)
 		self.right.BackgroundColor3 = TRANSITION_COLOR
 		self.right.BorderSizePixel = 0
 		self.right.AnchorPoint = Vector2.new(0, 0)
+		self.right.Size = UDim2.fromOffset(0, screenHeight)
 		self.right.Visible = false
 		self.right.Parent = gui
 	end
@@ -227,15 +228,18 @@ do
 	end
 	function SplitEffect:update(progress, direction)
 		local t = if direction == "In" then progress else 1 - progress
-		self.left.Size = UDim2.new(0, math.ceil(self.screenWidth / 2) + 2, 0, math.floor(t * 1080))
-		self.right.Size = UDim2.new(0, math.ceil(self.screenWidth / 2) + 2, 0, math.floor(t * 1080))
+		local halfWidth = math.ceil(self.screenWidth / 2) + 2
+		local w = math.floor(halfWidth * t)
+		self.left.Size = UDim2.fromOffset(w, self.screenHeight)
+		self.right.Size = UDim2.fromOffset(w, self.screenHeight)
 		local visible = t > 0.01
 		self.left.Visible = visible
 		self.right.Visible = visible
 	end
 	function SplitEffect:show()
-		self.left.Size = UDim2.fromScale(0.5, 1)
-		self.right.Size = UDim2.fromScale(0.5, 1)
+		local halfWidth = math.ceil(self.screenWidth / 2) + 2
+		self.left.Size = UDim2.fromOffset(halfWidth, self.screenHeight)
+		self.right.Size = UDim2.fromOffset(halfWidth, self.screenHeight)
 		self.left.Visible = true
 		self.right.Visible = true
 	end

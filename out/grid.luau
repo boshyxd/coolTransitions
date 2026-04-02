@@ -386,7 +386,7 @@ local BLINDS_CONFIG = {
 		return specs
 	end,
 }
-local CHECKER_DISPLAY = math.ceil(TILE_SIZE * 1.45)
+local CHECKER_DISPLAY = TILE_SIZE * 2
 local CHECKERBOARD_CONFIG = {
 	scaleUniform = true,
 	spread = 0.6,
