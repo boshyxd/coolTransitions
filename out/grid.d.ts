@@ -18,10 +18,11 @@ export declare class GridEffect implements TransitionEffect {
     private readonly config;
     private cells;
     private background;
+    private color;
     private screenWidth;
     private screenHeight;
     constructor(config: GridConfig);
-    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void;
     prepare(origin: TransitionWaveOrigin): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;

@@ -12,6 +12,7 @@ import type { TransitionEffect } from "./types";
 
 export { TransitionType, TransitionDirection, TransitionWaveOrigin };
 
+const DEFAULT_COLOR = Color3.fromRGB(20, 20, 20);
 const DEFAULT_SCREEN_WIDTH = 1920;
 const DEFAULT_SCREEN_HEIGHT = 1080;
 
@@ -45,9 +46,11 @@ export interface TransitionManagerOptions {
 
 export class TransitionManager {
   private readonly gui: ScreenGui;
+  private readonly color: Color3;
   private readonly effects = new Map<TransitionType, TransitionEffect>();
   private activeEffect?: TransitionEffect;
   private playing = false;
+  private destroyed = false;
   private elapsed = 0;
   private duration = 0;
   private direction = TransitionDirection.In;
@@ -55,6 +58,8 @@ export class TransitionManager {
   private connection?: RBXScriptConnection;
 
   public constructor(playerGui: PlayerGui, options?: TransitionManagerOptions) {
+    this.color = options?.color ?? DEFAULT_COLOR;
+
     this.gui = new Instance("ScreenGui");
     this.gui.Name = "TransitionOverlay";
     this.gui.IgnoreGuiInset = true;
@@ -76,7 +81,17 @@ export class TransitionManager {
     origin = TransitionWaveOrigin.Center,
     effectType = TransitionType.Hexagon,
   ): Promise<void> {
-    if (this.playing) return Promise.resolve();
+    if (this.destroyed) {
+      throw "TransitionManager has been destroyed";
+    }
+
+    if (this.playing) {
+      this.playing = false;
+      this.activeEffect?.hide();
+      const resolve = this.pendingResolve;
+      this.pendingResolve = undefined;
+      resolve?.();
+    }
 
     const effect = this.getOrCreateEffect(effectType);
     this.activeEffect = effect;
@@ -98,13 +113,22 @@ export class TransitionManager {
     onMidpoint: () => void | Promise<void>,
     origin = TransitionWaveOrigin.Center,
     effectType = TransitionType.Hexagon,
+    holdTime = 0,
   ): Promise<void> {
     await this.play(TransitionDirection.In, duration / 2, origin, effectType);
     await Promise.resolve(onMidpoint());
+    if (holdTime > 0) {
+      await new Promise<void>((resolve) => {
+        task.delay(holdTime, () => resolve());
+      });
+    }
     await this.play(TransitionDirection.Out, duration / 2, origin, effectType);
   }
 
   public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
     this.connection?.Disconnect();
     this.connection = undefined;
     for (const [, effect] of this.effects) effect.destroy();
@@ -130,8 +154,26 @@ export class TransitionManager {
       this.gui.Enabled = false;
     }
 
-    this.pendingResolve?.();
+    const resolve = this.pendingResolve;
     this.pendingResolve = undefined;
+    resolve?.();
+  }
+
+  private getScreenSize(): [number, number] {
+    const wasEnabled = this.gui.Enabled;
+    if (!wasEnabled) {
+      this.gui.Enabled = true;
+      RunService.RenderStepped.Wait();
+    }
+    const sw = this.gui.AbsoluteSize.X;
+    const sh = this.gui.AbsoluteSize.Y;
+    if (!wasEnabled) {
+      this.gui.Enabled = false;
+    }
+    if (sw <= 0 || sh <= 0) {
+      return [DEFAULT_SCREEN_WIDTH, DEFAULT_SCREEN_HEIGHT];
+    }
+    return [sw, sh];
   }
 
   private getOrCreateEffect(effectType: TransitionType): TransitionEffect {
@@ -139,9 +181,8 @@ export class TransitionManager {
     if (effect) return effect;
 
     effect = createEffect(effectType);
-    const sw = this.gui.AbsoluteSize.X > 0 ? this.gui.AbsoluteSize.X : DEFAULT_SCREEN_WIDTH;
-    const sh = this.gui.AbsoluteSize.Y > 0 ? this.gui.AbsoluteSize.Y : DEFAULT_SCREEN_HEIGHT;
-    effect.build(this.gui, sw, sh);
+    const [sw, sh] = this.getScreenSize();
+    effect.build(this.gui, sw, sh, this.color);
     this.effects.set(effectType, effect);
     return effect;
   }

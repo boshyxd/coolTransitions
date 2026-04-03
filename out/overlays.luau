@@ -1,8 +1,8 @@
 -- Compiled with roblox-ts v3.0.0
 local TS = _G[script]
 local createCircleContent = TS.import(script, script.Parent, "images").createCircleContent
-local TRANSITION_COLOR = Color3.fromRGB(20, 20, 20)
 local IMAGE_SIZE = 128
+local circleContent = createCircleContent(IMAGE_SIZE)
 -- ---- Fade ----
 local FadeEffect
 do
@@ -18,11 +18,11 @@ do
 	end
 	function FadeEffect:constructor()
 	end
-	function FadeEffect:build(gui)
+	function FadeEffect:build(gui, _sw, _sh, color)
 		self.frame = Instance.new("Frame")
 		self.frame.Name = "Fade"
 		self.frame.Size = UDim2.fromScale(1, 1)
-		self.frame.BackgroundColor3 = TRANSITION_COLOR
+		self.frame.BackgroundColor3 = color
 		self.frame.BackgroundTransparency = 1
 		self.frame.BorderSizePixel = 0
 		self.frame.Visible = false
@@ -68,14 +68,14 @@ do
 		self.screenWidth = 0
 		self.screenHeight = 0
 	end
-	function ShapeEffect:build(gui, screenWidth, screenHeight)
+	function ShapeEffect:build(gui, screenWidth, screenHeight, color)
 		self.screenWidth = screenWidth
 		self.screenHeight = screenHeight
 		local diagonal = math.sqrt(screenWidth * screenWidth + screenHeight * screenHeight)
 		if self.mode == "box" then
 			self.maxSize = math.max(screenWidth, screenHeight)
 			local frame = Instance.new("Frame")
-			frame.BackgroundColor3 = TRANSITION_COLOR
+			frame.BackgroundColor3 = color
 			frame.BorderSizePixel = 0
 			frame.AnchorPoint = Vector2.new(0.5, 0.5)
 			frame.Visible = false
@@ -84,7 +84,7 @@ do
 		elseif self.mode == "diamond" then
 			self.maxSize = diagonal
 			local frame = Instance.new("Frame")
-			frame.BackgroundColor3 = TRANSITION_COLOR
+			frame.BackgroundColor3 = color
 			frame.BorderSizePixel = 0
 			frame.AnchorPoint = Vector2.new(0.5, 0.5)
 			frame.Rotation = 45
@@ -94,8 +94,8 @@ do
 		else
 			self.maxSize = diagonal
 			local image = Instance.new("ImageLabel")
-			image.ImageContent = createCircleContent(IMAGE_SIZE)
-			image.ImageColor3 = TRANSITION_COLOR
+			image.ImageContent = circleContent
+			image.ImageColor3 = color
 			image.BackgroundTransparency = 1
 			image.ScaleType = Enum.ScaleType.Stretch
 			image.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -119,10 +119,10 @@ do
 	end
 	function ShapeEffect:update(progress, direction)
 		local t = if direction == "In" then progress else 1 - progress
-		local size = math.floor(self.maxSize * t)
 		if self.mode == "box" then
 			self.element.Size = UDim2.fromOffset(math.floor(self.screenWidth * t), math.floor(self.screenHeight * t))
 		else
+			local size = math.floor(self.maxSize * t)
 			self.element.Size = UDim2.fromOffset(size, size)
 		end
 		self.element.Visible = t > 0.01
@@ -155,12 +155,12 @@ do
 		self.screenWidth = 0
 		self.wipeFromLeft = true
 	end
-	function LinearWipeEffect:build(gui, screenWidth)
+	function LinearWipeEffect:build(gui, screenWidth, _sh, color)
 		self.screenWidth = screenWidth
 		self.frame = Instance.new("Frame")
 		self.frame.Name = "LinearWipe"
 		self.frame.Size = UDim2.fromScale(1, 1)
-		self.frame.BackgroundColor3 = TRANSITION_COLOR
+		self.frame.BackgroundColor3 = color
 		self.frame.BorderSizePixel = 0
 		self.frame.AnchorPoint = Vector2.new(0, 0)
 		self.frame.Visible = false
@@ -203,18 +203,18 @@ do
 		self.screenWidth = 0
 		self.screenHeight = 0
 	end
-	function SplitEffect:build(gui, screenWidth, screenHeight)
+	function SplitEffect:build(gui, screenWidth, screenHeight, color)
 		self.screenWidth = screenWidth
 		self.screenHeight = screenHeight
 		self.left = Instance.new("Frame")
-		self.left.BackgroundColor3 = TRANSITION_COLOR
+		self.left.BackgroundColor3 = color
 		self.left.BorderSizePixel = 0
 		self.left.AnchorPoint = Vector2.new(1, 0)
 		self.left.Size = UDim2.fromOffset(0, screenHeight)
 		self.left.Visible = false
 		self.left.Parent = gui
 		self.right = Instance.new("Frame")
-		self.right.BackgroundColor3 = TRANSITION_COLOR
+		self.right.BackgroundColor3 = color
 		self.right.BorderSizePixel = 0
 		self.right.AnchorPoint = Vector2.new(0, 0)
 		self.right.Size = UDim2.fromOffset(0, screenHeight)
@@ -269,18 +269,18 @@ do
 		self.screenWidth = 0
 		self.screenHeight = 0
 	end
-	function CrossWipeEffect:build(gui, screenWidth, screenHeight)
+	function CrossWipeEffect:build(gui, screenWidth, screenHeight, color)
 		self.screenWidth = screenWidth
 		self.screenHeight = screenHeight
 		self.horizontal = Instance.new("Frame")
-		self.horizontal.BackgroundColor3 = TRANSITION_COLOR
+		self.horizontal.BackgroundColor3 = color
 		self.horizontal.BorderSizePixel = 0
 		self.horizontal.AnchorPoint = Vector2.new(0.5, 0.5)
 		self.horizontal.Position = UDim2.fromOffset(screenWidth / 2, screenHeight / 2)
 		self.horizontal.Visible = false
 		self.horizontal.Parent = gui
 		self.vertical = Instance.new("Frame")
-		self.vertical.BackgroundColor3 = TRANSITION_COLOR
+		self.vertical.BackgroundColor3 = color
 		self.vertical.BorderSizePixel = 0
 		self.vertical.AnchorPoint = Vector2.new(0.5, 0.5)
 		self.vertical.Position = UDim2.fromOffset(screenWidth / 2, screenHeight / 2)

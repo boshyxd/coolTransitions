@@ -2,7 +2,7 @@ import { TransitionDirection, TransitionWaveOrigin } from "./types";
 import type { TransitionEffect } from "./types";
 export declare class FadeEffect implements TransitionEffect {
     private frame;
-    build(gui: ScreenGui): void;
+    build(gui: ScreenGui, _sw: number, _sh: number, color: Color3): void;
     prepare(): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;
@@ -19,7 +19,7 @@ export declare class ShapeEffect implements TransitionEffect {
     private screenWidth;
     private screenHeight;
     constructor(mode: ShapeMode);
-    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void;
     prepare(origin: TransitionWaveOrigin): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;
@@ -30,7 +30,7 @@ export declare class LinearWipeEffect implements TransitionEffect {
     private frame;
     private screenWidth;
     private wipeFromLeft;
-    build(gui: ScreenGui, screenWidth: number): void;
+    build(gui: ScreenGui, screenWidth: number, _sh: number, color: Color3): void;
     prepare(origin: TransitionWaveOrigin): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;
@@ -42,7 +42,7 @@ export declare class SplitEffect implements TransitionEffect {
     private right;
     private screenWidth;
     private screenHeight;
-    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void;
     prepare(): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;
@@ -54,7 +54,7 @@ export declare class CrossWipeEffect implements TransitionEffect {
     private vertical;
     private screenWidth;
     private screenHeight;
-    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void;
     prepare(): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;

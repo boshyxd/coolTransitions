@@ -4,7 +4,6 @@ local _images = TS.import(script, script.Parent, "images")
 local createHexagonContent = _images.createHexagonContent
 local createCircleContent = _images.createCircleContent
 local createTriangleContent = _images.createTriangleContent
-local TRANSITION_COLOR = Color3.fromRGB(20, 20, 20)
 local IMAGE_SIZE = 128
 local function easeOutQuad(t)
 	return 1 - (1 - t) * (1 - t)
@@ -32,13 +31,14 @@ do
 		self.screenWidth = 0
 		self.screenHeight = 0
 	end
-	function GridEffect:build(gui, screenWidth, screenHeight)
+	function GridEffect:build(gui, screenWidth, screenHeight, color)
 		self.screenWidth = screenWidth
 		self.screenHeight = screenHeight
+		self.color = color
 		self.background = Instance.new("Frame")
 		self.background.Name = "GridBackground"
 		self.background.Size = UDim2.fromScale(1, 1)
-		self.background.BackgroundColor3 = TRANSITION_COLOR
+		self.background.BackgroundColor3 = color
 		self.background.BackgroundTransparency = 1
 		self.background.BorderSizePixel = 0
 		self.background.ZIndex = 0
@@ -129,7 +129,7 @@ do
 	function GridEffect:createImageCell(spec)
 		local image = Instance.new("ImageLabel")
 		image.ImageContent = self.config.content
-		image.ImageColor3 = TRANSITION_COLOR
+		image.ImageColor3 = self.color
 		image.BackgroundTransparency = 1
 		image.ScaleType = Enum.ScaleType.Stretch
 		image.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -143,7 +143,7 @@ do
 	end
 	function GridEffect:createFrameCell(spec)
 		local frame = Instance.new("Frame")
-		frame.BackgroundColor3 = TRANSITION_COLOR
+		frame.BackgroundColor3 = self.color
 		frame.BorderSizePixel = 0
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)
 		frame.Position = UDim2.fromOffset(spec.x, spec.y)

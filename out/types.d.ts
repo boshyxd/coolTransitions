@@ -24,7 +24,7 @@ export declare const enum TransitionWaveOrigin {
     BottomRight = "BottomRight"
 }
 export interface TransitionEffect {
-    build(gui: ScreenGui, screenWidth: number, screenHeight: number): void;
+    build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void;
     prepare(origin: TransitionWaveOrigin): void;
     update(progress: number, direction: TransitionDirection): void;
     show(): void;

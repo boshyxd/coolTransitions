@@ -1,6 +1,6 @@
 {
   "name": "@boshyxd/cool-transitions",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "main": "out/init.lua",
   "types": "out/index.d.ts",
   "scripts": {

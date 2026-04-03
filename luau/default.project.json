@@ -1,0 +1,9 @@
+{
+  "name": "coolTransitions",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$path": "src/ReplicatedStorage"
+    }
+  }
+}

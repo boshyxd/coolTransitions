@@ -16,6 +16,7 @@ local ShapeEffect = _overlays.ShapeEffect
 local LinearWipeEffect = _overlays.LinearWipeEffect
 local SplitEffect = _overlays.SplitEffect
 local CrossWipeEffect = _overlays.CrossWipeEffect
+local DEFAULT_COLOR = Color3.fromRGB(20, 20, 20)
 local DEFAULT_SCREEN_WIDTH = 1920
 local DEFAULT_SCREEN_HEIGHT = 1080
 local function easeInOutSine(t)
@@ -82,21 +83,31 @@ do
 	function TransitionManager:constructor(playerGui, options)
 		self.effects = {}
 		self.playing = false
+		self.destroyed = false
 		self.elapsed = 0
 		self.duration = 0
 		self.direction = "In"
-		self.gui = Instance.new("ScreenGui")
-		self.gui.Name = "TransitionOverlay"
-		self.gui.IgnoreGuiInset = true
 		local _result = options
 		if _result ~= nil then
-			_result = _result.displayOrder
+			_result = _result.color
 		end
 		local _condition = _result
 		if _condition == nil then
-			_condition = 99
+			_condition = DEFAULT_COLOR
 		end
-		self.gui.DisplayOrder = _condition
+		self.color = _condition
+		self.gui = Instance.new("ScreenGui")
+		self.gui.Name = "TransitionOverlay"
+		self.gui.IgnoreGuiInset = true
+		local _result_1 = options
+		if _result_1 ~= nil then
+			_result_1 = _result_1.displayOrder
+		end
+		local _condition_1 = _result_1
+		if _condition_1 == nil then
+			_condition_1 = 99
+		end
+		self.gui.DisplayOrder = _condition_1
 		self.gui.Enabled = false
 		self.gui.ResetOnSpawn = false
 		self.gui.Parent = playerGui
@@ -114,8 +125,21 @@ do
 		if effectType == nil then
 			effectType = "Hexagon"
 		end
+		if self.destroyed then
+			error("TransitionManager has been destroyed")
+		end
 		if self.playing then
-			return TS.Promise.resolve()
+			self.playing = false
+			local _result = self.activeEffect
+			if _result ~= nil then
+				_result:hide()
+			end
+			local resolve = self.pendingResolve
+			self.pendingResolve = nil
+			local _result_1 = resolve
+			if _result_1 ~= nil then
+				_result_1()
+			end
 		end
 		local effect = self:getOrCreateEffect(effectType)
 		self.activeEffect = effect
@@ -129,18 +153,32 @@ do
 			self.pendingResolve = resolve
 		end)
 	end
-	TransitionManager.playInOut = TS.async(function(self, duration, onMidpoint, origin, effectType)
+	TransitionManager.playInOut = TS.async(function(self, duration, onMidpoint, origin, effectType, holdTime)
 		if origin == nil then
 			origin = "Center"
 		end
 		if effectType == nil then
 			effectType = "Hexagon"
 		end
+		if holdTime == nil then
+			holdTime = 0
+		end
 		TS.await(self:play("In", duration / 2, origin, effectType))
 		TS.await(TS.Promise.resolve(onMidpoint()))
+		if holdTime > 0 then
+			TS.await(TS.Promise.new(function(resolve)
+				task.delay(holdTime, function()
+					return resolve()
+				end)
+			end))
+		end
 		TS.await(self:play("Out", duration / 2, origin, effectType))
 	end)
 	function TransitionManager:destroy()
+		if self.destroyed then
+			return nil
+		end
+		self.destroyed = true
 		local _result = self.connection
 		if _result ~= nil then
 			_result:Disconnect()
@@ -168,11 +206,28 @@ do
 			self.activeEffect:hide()
 			self.gui.Enabled = false
 		end
-		local _result = self.pendingResolve
+		local resolve = self.pendingResolve
+		self.pendingResolve = nil
+		local _result = resolve
 		if _result ~= nil then
 			_result()
 		end
-		self.pendingResolve = nil
+	end
+	function TransitionManager:getScreenSize()
+		local wasEnabled = self.gui.Enabled
+		if not wasEnabled then
+			self.gui.Enabled = true
+			RunService.RenderStepped:Wait()
+		end
+		local sw = self.gui.AbsoluteSize.X
+		local sh = self.gui.AbsoluteSize.Y
+		if not wasEnabled then
+			self.gui.Enabled = false
+		end
+		if sw <= 0 or sh <= 0 then
+			return { DEFAULT_SCREEN_WIDTH, DEFAULT_SCREEN_HEIGHT }
+		end
+		return { sw, sh }
 	end
 	function TransitionManager:getOrCreateEffect(effectType)
 		local _effects = self.effects
@@ -182,9 +237,10 @@ do
 			return effect
 		end
 		effect = createEffect(effectType)
-		local sw = if self.gui.AbsoluteSize.X > 0 then self.gui.AbsoluteSize.X else DEFAULT_SCREEN_WIDTH
-		local sh = if self.gui.AbsoluteSize.Y > 0 then self.gui.AbsoluteSize.Y else DEFAULT_SCREEN_HEIGHT
-		effect:build(self.gui, sw, sh)
+		local _binding = self:getScreenSize()
+		local sw = _binding[1]
+		local sh = _binding[2]
+		effect:build(self.gui, sw, sh, self.color)
 		local _effects_1 = self.effects
 		local _effectType_1 = effectType
 		local _effect = effect

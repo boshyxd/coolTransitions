@@ -1,21 +1,21 @@
-import { createCircleContent, createDiamondContent } from "./images";
+import { createCircleContent } from "./images";
 import { TransitionDirection, TransitionWaveOrigin } from "./types";
 
 import type { TransitionEffect } from "./types";
 
-const TRANSITION_COLOR = Color3.fromRGB(20, 20, 20);
 const IMAGE_SIZE = 128;
+const circleContent = createCircleContent(IMAGE_SIZE);
 
 // ---- Fade ----
 
 export class FadeEffect implements TransitionEffect {
   private frame!: Frame;
 
-  public build(gui: ScreenGui): void {
+  public build(gui: ScreenGui, _sw: number, _sh: number, color: Color3): void {
     this.frame = new Instance("Frame");
     this.frame.Name = "Fade";
     this.frame.Size = UDim2.fromScale(1, 1);
-    this.frame.BackgroundColor3 = TRANSITION_COLOR;
+    this.frame.BackgroundColor3 = color;
     this.frame.BackgroundTransparency = 1;
     this.frame.BorderSizePixel = 0;
     this.frame.Visible = false;
@@ -59,7 +59,7 @@ export class ShapeEffect implements TransitionEffect {
 
   public constructor(private readonly mode: ShapeMode) {}
 
-  public build(gui: ScreenGui, screenWidth: number, screenHeight: number): void {
+  public build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void {
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
     const diagonal = math.sqrt(screenWidth * screenWidth + screenHeight * screenHeight);
@@ -67,7 +67,7 @@ export class ShapeEffect implements TransitionEffect {
     if (this.mode === "box") {
       this.maxSize = math.max(screenWidth, screenHeight);
       const frame = new Instance("Frame");
-      frame.BackgroundColor3 = TRANSITION_COLOR;
+      frame.BackgroundColor3 = color;
       frame.BorderSizePixel = 0;
       frame.AnchorPoint = new Vector2(0.5, 0.5);
       frame.Visible = false;
@@ -76,7 +76,7 @@ export class ShapeEffect implements TransitionEffect {
     } else if (this.mode === "diamond") {
       this.maxSize = diagonal;
       const frame = new Instance("Frame");
-      frame.BackgroundColor3 = TRANSITION_COLOR;
+      frame.BackgroundColor3 = color;
       frame.BorderSizePixel = 0;
       frame.AnchorPoint = new Vector2(0.5, 0.5);
       frame.Rotation = 45;
@@ -86,8 +86,8 @@ export class ShapeEffect implements TransitionEffect {
     } else {
       this.maxSize = diagonal;
       const image = new Instance("ImageLabel");
-      image.ImageContent = createCircleContent(IMAGE_SIZE);
-      image.ImageColor3 = TRANSITION_COLOR;
+      image.ImageContent = circleContent;
+      image.ImageColor3 = color;
       image.BackgroundTransparency = 1;
       image.ScaleType = Enum.ScaleType.Stretch;
       image.AnchorPoint = new Vector2(0.5, 0.5);
@@ -113,7 +113,6 @@ export class ShapeEffect implements TransitionEffect {
 
   public update(progress: number, direction: TransitionDirection): void {
     const t = direction === TransitionDirection.In ? progress : 1 - progress;
-    const size = math.floor(this.maxSize * t);
 
     if (this.mode === "box") {
       this.element.Size = UDim2.fromOffset(
@@ -121,6 +120,7 @@ export class ShapeEffect implements TransitionEffect {
         math.floor(this.screenHeight * t),
       );
     } else {
+      const size = math.floor(this.maxSize * t);
       this.element.Size = UDim2.fromOffset(size, size);
     }
     this.element.Visible = t > 0.01;
@@ -149,12 +149,12 @@ export class LinearWipeEffect implements TransitionEffect {
   private screenWidth = 0;
   private wipeFromLeft = true;
 
-  public build(gui: ScreenGui, screenWidth: number): void {
+  public build(gui: ScreenGui, screenWidth: number, _sh: number, color: Color3): void {
     this.screenWidth = screenWidth;
     this.frame = new Instance("Frame");
     this.frame.Name = "LinearWipe";
     this.frame.Size = UDim2.fromScale(1, 1);
-    this.frame.BackgroundColor3 = TRANSITION_COLOR;
+    this.frame.BackgroundColor3 = color;
     this.frame.BorderSizePixel = 0;
     this.frame.AnchorPoint = new Vector2(0, 0);
     this.frame.Visible = false;
@@ -196,12 +196,12 @@ export class SplitEffect implements TransitionEffect {
   private screenWidth = 0;
   private screenHeight = 0;
 
-  public build(gui: ScreenGui, screenWidth: number, screenHeight: number): void {
+  public build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void {
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
 
     this.left = new Instance("Frame");
-    this.left.BackgroundColor3 = TRANSITION_COLOR;
+    this.left.BackgroundColor3 = color;
     this.left.BorderSizePixel = 0;
     this.left.AnchorPoint = new Vector2(1, 0);
     this.left.Size = UDim2.fromOffset(0, screenHeight);
@@ -209,7 +209,7 @@ export class SplitEffect implements TransitionEffect {
     this.left.Parent = gui;
 
     this.right = new Instance("Frame");
-    this.right.BackgroundColor3 = TRANSITION_COLOR;
+    this.right.BackgroundColor3 = color;
     this.right.BorderSizePixel = 0;
     this.right.AnchorPoint = new Vector2(0, 0);
     this.right.Size = UDim2.fromOffset(0, screenHeight);
@@ -263,12 +263,12 @@ export class CrossWipeEffect implements TransitionEffect {
   private screenWidth = 0;
   private screenHeight = 0;
 
-  public build(gui: ScreenGui, screenWidth: number, screenHeight: number): void {
+  public build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void {
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
 
     this.horizontal = new Instance("Frame");
-    this.horizontal.BackgroundColor3 = TRANSITION_COLOR;
+    this.horizontal.BackgroundColor3 = color;
     this.horizontal.BorderSizePixel = 0;
     this.horizontal.AnchorPoint = new Vector2(0.5, 0.5);
     this.horizontal.Position = UDim2.fromOffset(screenWidth / 2, screenHeight / 2);
@@ -276,7 +276,7 @@ export class CrossWipeEffect implements TransitionEffect {
     this.horizontal.Parent = gui;
 
     this.vertical = new Instance("Frame");
-    this.vertical.BackgroundColor3 = TRANSITION_COLOR;
+    this.vertical.BackgroundColor3 = color;
     this.vertical.BorderSizePixel = 0;
     this.vertical.AnchorPoint = new Vector2(0.5, 0.5);
     this.vertical.Position = UDim2.fromOffset(screenWidth / 2, screenHeight / 2);

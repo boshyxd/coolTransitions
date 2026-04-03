@@ -3,7 +3,6 @@ import { TransitionDirection, TransitionWaveOrigin } from "./types";
 
 import type { TransitionEffect } from "./types";
 
-const TRANSITION_COLOR = Color3.fromRGB(20, 20, 20);
 const IMAGE_SIZE = 128;
 
 function easeOutQuad(t: number): number {
@@ -45,19 +44,21 @@ const BG_FADE_RANGE = 1 - BG_FADE_START;
 export class GridEffect implements TransitionEffect {
   private cells: GridCell[] = [];
   private background!: Frame;
+  private color!: Color3;
   private screenWidth = 0;
   private screenHeight = 0;
 
   public constructor(private readonly config: GridConfig) {}
 
-  public build(gui: ScreenGui, screenWidth: number, screenHeight: number): void {
+  public build(gui: ScreenGui, screenWidth: number, screenHeight: number, color: Color3): void {
     this.screenWidth = screenWidth;
     this.screenHeight = screenHeight;
+    this.color = color;
 
     this.background = new Instance("Frame");
     this.background.Name = "GridBackground";
     this.background.Size = UDim2.fromScale(1, 1);
-    this.background.BackgroundColor3 = TRANSITION_COLOR;
+    this.background.BackgroundColor3 = color;
     this.background.BackgroundTransparency = 1;
     this.background.BorderSizePixel = 0;
     this.background.ZIndex = 0;
@@ -147,7 +148,7 @@ export class GridEffect implements TransitionEffect {
   private createImageCell(spec: CellSpec): ImageLabel {
     const image = new Instance("ImageLabel");
     image.ImageContent = this.config.content!;
-    image.ImageColor3 = TRANSITION_COLOR;
+    image.ImageColor3 = this.color;
     image.BackgroundTransparency = 1;
     image.ScaleType = Enum.ScaleType.Stretch;
     image.AnchorPoint = new Vector2(0.5, 0.5);
@@ -160,7 +161,7 @@ export class GridEffect implements TransitionEffect {
 
   private createFrameCell(spec: CellSpec): Frame {
     const frame = new Instance("Frame");
-    frame.BackgroundColor3 = TRANSITION_COLOR;
+    frame.BackgroundColor3 = this.color;
     frame.BorderSizePixel = 0;
     frame.AnchorPoint = new Vector2(0.5, 0.5);
     frame.Position = UDim2.fromOffset(spec.x, spec.y);
